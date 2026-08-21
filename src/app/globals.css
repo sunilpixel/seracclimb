@@ -1,26 +1,1752 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   TOKENS
+   ------------------------------------------------------------------ */
+
+@theme {
+  --color-void: #06080b;
+  --color-slate: #0e1319;
+  --color-seam: #1e262f;
+  --color-scree: #6c7885;
+  --color-snow: #e8edf2;
+  --color-ice: #7fd4e8;
+  --color-oxygen: #ff6b35;
+
+  --font-display: var(--ff-display), "Arial Narrow", system-ui, sans-serif;
+  --font-body: var(--ff-body), system-ui, sans-serif;
+  --font-mono: var(--ff-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --ease-alpine: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* --alt is written by AltitudeSystem on every scroll frame. Registering it as a
+   real <number> keeps color-mix honest and lets it inherit down the tree. */
+@property --alt {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --alt: 0;
+
+  /* Every warm value on the page is derived from altitude, nothing else. */
+  --accent: color-mix(
+    in oklab,
+    var(--color-ice),
+    var(--color-oxygen) calc(var(--alt) * 100%)
+  );
+  --glow: color-mix(
+    in oklab,
+    transparent,
+    var(--accent) calc(14% + var(--alt) * 26%)
+  );
+
+  --grain-opacity: calc(0.055 + var(--alt) * 0.045);
+  --vignette-depth: calc(0.32 + var(--alt) * 0.38);
+
+  --gutter: clamp(1.25rem, 4.4vw, 5.5rem);
+  --seam-line: 1px solid var(--color-seam);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Above ~8000 m the page stops being comfortable. */
+:root[data-zone="death"] {
+  --grain-opacity: calc(0.11 + var(--alt) * 0.09);
+  --vignette-depth: calc(0.5 + var(--alt) * 0.34);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ------------------------------------------------------------------
+   BASE
+   ------------------------------------------------------------------ */
+
+@layer base {
+  html {
+    background-color: var(--color-void);
+    -webkit-text-size-adjust: 100%;
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
+  }
+
+  body {
+    background-color: var(--color-void);
+    color: var(--color-snow);
+    font-family: var(--font-body);
+    font-size: clamp(0.98rem, 0.94rem + 0.2vw, 1.08rem);
+    line-height: 1.62;
+    /* clip, not hidden: hidden would make body a scroll container and kill sticky */
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body[data-locked="true"] {
+    overflow: hidden;
+    height: 100dvh;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--color-void);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 1px;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  img {
+    display: block;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ------------------------------------------------------------------
+   COMPONENTS
+   ------------------------------------------------------------------ */
+
+@layer components {
+  /* --- structure --------------------------------------------------- */
+
+  .rail {
+    width: 100%;
+    padding-inline: var(--gutter);
+  }
+
+  .seam {
+    border-top: var(--seam-line);
+  }
+
+  .seam-b {
+    border-bottom: var(--seam-line);
+  }
+
+
+  /* --- type -------------------------------------------------------- */
+
+  /* Bricolage held heavy and narrow. The wdth axis only responds because
+     layout.jsx declares font-stretch: 75% 100% on the @font-face. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 78%;
+    font-size: clamp(3.1rem, 12.4vw, 11.5rem);
+    line-height: 0.82;
+    letter-spacing: -0.018em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  .display-md {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 80%;
+    font-size: clamp(2.2rem, 6.6vw, 5.4rem);
+    line-height: 0.86;
+    letter-spacing: -0.016em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  .display-sm {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: 84%;
+    font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+    line-height: 0.94;
+    letter-spacing: -0.012em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+
+
+
+  .dim {
+    color: var(--color-scree);
+  }
+
+  .hot {
+    color: var(--accent);
+  }
+
+  /* --- eyebrow / camp markers -------------------------------------- */
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--color-scree);
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    flex: none;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--glow);
+  }
+
+  /* The page is an ascent, so the sections are camps. */
+  .camp {
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    color: var(--color-scree);
+  }
+
+  .camp-id {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .camp-alt {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* --- media ------------------------------------------------------- */
+
+  /* The frame is fixed; only the Image inside is ever transformed. */
+  .frame {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-slate);
+    isolation: isolate;
+  }
+
+  .frame > img {
+    object-fit: cover;
+  }
+
+
+  /* --- altitude readout -------------------------------------------- */
+
+  .readout {
+    position: fixed;
+    z-index: 85;
+    right: var(--gutter);
+    bottom: clamp(1.1rem, 3vh, 2.1rem);
+    display: flex;
+    align-items: flex-end;
+    gap: 0.9rem;
+    pointer-events: none;
+  }
+
+  .readout-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.28rem;
+  }
+
+  .readout-value {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3em;
+    font-family: var(--font-mono);
+    font-size: clamp(1.15rem, 2.5vw, 1.7rem);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 22px var(--glow);
+  }
+
+  .readout-unit {
+    font-size: 0.44em;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    opacity: 0.72;
+  }
+
+  .readout-zone {
+    font-size: 9px;
+    color: var(--color-scree);
+    letter-spacing: 0.22em;
+  }
+
+  /* Vertical scale bar: the fill is the altitude. */
+  .readout-scale {
+    position: relative;
+    width: 1px;
+    height: clamp(74px, 13vh, 132px);
+    background: var(--color-seam);
+  }
+
+  .readout-fill {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: calc(var(--alt) * 100%);
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--glow);
+  }
+
+  .readout-tick {
+    position: absolute;
+    left: -5px;
+    width: 11px;
+    height: 1px;
+    background: var(--color-seam);
+  }
+
+  :root[data-zone="death"] .readout-value {
+    animation: alt-pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes alt-pulse {
+    0%,
+    100% {
+      opacity: 1;
+      text-shadow: 0 0 22px var(--glow);
+    }
+    50% {
+      opacity: 0.58;
+      text-shadow: 0 0 40px var(--glow);
+    }
+  }
+
+  /* --- global overlays --------------------------------------------- */
+
+  .grain {
+    position: fixed;
+    inset: -12%;
+    z-index: 80;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+    opacity: var(--grain-opacity);
+  }
+
+  .vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    pointer-events: none;
+    background: radial-gradient(
+      118% 88% at 50% 42%,
+      transparent 34%,
+      color-mix(
+          in oklab,
+          transparent,
+          var(--color-void) calc(var(--vignette-depth) * 100%)
+        )
+        100%
+    );
+  }
+
+  /* --- cursor ------------------------------------------------------- */
+
+  /* Hidden until the custom cursor actually starts running. Without this it
+     sits in the top-left corner for anyone whose matchMedia conditions never
+     match — reduced motion, touch, or no JS. */
+  .cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    mix-blend-mode: difference;
+  }
+
+  .cursor-dot {
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: var(--color-snow);
+  }
+
+  .cursor-ring {
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px;
+    border-radius: 50%;
+    border: 1px solid var(--color-snow);
+  }
+
+  .cursor-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: -0.5em 0 0 -50%;
+    width: 100%;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-snow);
+    white-space: nowrap;
+    opacity: 0;
+  }
+
+  /* The custom cursor replaces the native one, but only where there is a fine
+     pointer to replace and the custom one is actually running. The query has
+     to match Cursor.jsx exactly, or reduced-motion users get no cursor at all. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    body,
+    .log-viewport,
+    .log-viewport:active {
+      cursor: none;
+    }
+  }
+
+  /* --- marquee ------------------------------------------------------ */
+
+  .marquee {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+  }
+
+  .marquee-item {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.6rem, 3.4vw, 3.4rem);
+    padding-inline: clamp(0.8rem, 1.7vw, 1.7rem);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 76%;
+    font-size: clamp(2.6rem, 7.4vw, 6.6rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .marquee-sep {
+    color: var(--accent);
+    font-size: 0.4em;
+  }
+
+  .marquee-ghost {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--color-seam);
+  }
+
+  /* --- buttons ------------------------------------------------------ */
+
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    padding: 1.05rem 2.1rem;
+    border: 1px solid var(--accent);
+    color: var(--color-snow);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    background: transparent;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--glow);
+    opacity: 0;
+    transition: opacity 0.45s var(--ease-alpine);
+  }
+
+  .btn:hover::before,
+  .btn:focus-visible::before {
+    opacity: 1;
+  }
+
+  .btn > * {
+    position: relative;
+  }
+
+  .link-quiet {
+    color: var(--color-scree);
+    transition: color 0.3s var(--ease-alpine);
+  }
+
+  .link-quiet:hover,
+  .link-quiet:focus-visible {
+    color: var(--color-snow);
+  }
+
+  /* --- preloader ---------------------------------------------------- */
+
+  .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  /* Two panels, not one overlay: on release they part vertically like a
+     crevasse opening rather than fading out. */
+  .preloader-panel {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 50.2%;
+    background: var(--color-void);
+  }
+
+  .preloader-panel-top {
+    top: 0;
+    border-bottom: var(--seam-line);
+  }
+
+  .preloader-panel-bottom {
+    bottom: 0;
+  }
+
+  .preloader-readout {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+  }
+
+  .preloader-count {
+    display: flex;
+    align-items: baseline;
+    gap: 0.34em;
+    font-family: var(--font-mono);
+    font-size: clamp(2.6rem, 9vw, 5.6rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--color-snow);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .preloader-count span:last-child {
+    font-size: 0.24em;
+    letter-spacing: 0.2em;
+    color: var(--color-scree);
+  }
+
+  .preloader-tag {
+    color: var(--color-scree);
+  }
+
+  /* --- header ------------------------------------------------------- */
+
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 55;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: clamp(1rem, 2.2vh, 1.6rem);
+  }
+
+  /* A scrim rather than a solid bar: the header has to stay legible over
+     full-bleed photography without ever becoming a chrome band. */
+  .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 190%;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklab, transparent, var(--color-void) 78%) 0%,
+      color-mix(in oklab, transparent, var(--color-void) 40%) 46%,
+      transparent 100%
+    );
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 80%;
+    font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .nav {
+    /* The containing block the Flip marker is fitted inside. */
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: clamp(0.3rem, 0.9vw, 1rem);
+  }
+
+  /* Padding rather than margin: the marker is fitted to the link's own box, so
+     the box is what has to be worth looking at. */
+  .nav-link {
+    position: relative;
+    z-index: 1;
+    padding: 0.5rem 0.7rem;
+  }
+
+  /* Flip writes width, height and a transform onto this every time the current
+     section changes. Everything here is only what it looks like once it has
+     been put somewhere. */
+  .nav-marker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+    border-bottom: 1px solid var(--accent);
+    background: var(--glow);
+  }
+
+  @media (max-width: 860px) {
+    .nav-wide {
+      display: none;
+    }
+  }
+
+  /* --- hero --------------------------------------------------------- */
+
+  /* Two screens tall: the first holds the headline, the second is the room the
+     full-bleed frame needs to close down into a plate. */
+  .hero {
+    position: relative;
+    height: 210svh;
+  }
+
+  .hero-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .hero-media {
+    position: absolute;
+    inset: 0;
+    /* clip-path is set by GSAP; this is the resting full-bleed state. */
+    clip-path: inset(0% 0% 0% 0%);
+  }
+
+  .hero-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background:
+      linear-gradient(
+        to top,
+        color-mix(in oklab, transparent, var(--color-void) 82%) 0%,
+        transparent 52%
+      ),
+      linear-gradient(
+        to right,
+        color-mix(in oklab, transparent, var(--color-void) 62%) 0%,
+        transparent 58%
+      );
+    pointer-events: none;
+  }
+
+  /* Insets come from Hero.jsx so the outline and the clip-path stay identical. */
+  .hero-plate {
+    position: absolute;
+    top: var(--plate-t, 17%);
+    right: var(--plate-r, 23%);
+    bottom: var(--plate-b, 23%);
+    left: var(--plate-l, 23%);
+    z-index: 3;
+    border: 1px solid var(--accent);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .hero-copy {
+    position: absolute;
+    inset: auto 0 clamp(4.5rem, 11vh, 8.5rem) 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.4rem, 3.4vh, 2.4rem);
+  }
+
+  .hero-title {
+    max-width: 15ch;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(1rem, 3vw, 2.8rem);
+    color: var(--color-scree);
+  }
+
+  .hero-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .hero-meta-item b {
+    color: var(--color-snow);
+    font-weight: 500;
+  }
+
+  .hero-scrollcue {
+    position: absolute;
+    left: var(--gutter);
+    bottom: clamp(1.1rem, 3vh, 2.1rem);
+    z-index: 4;
+    color: var(--color-scree);
+  }
+
+  /* --- marquee band ------------------------------------------------- */
+
+  .marquee-band {
+    position: relative;
+    z-index: 5;
+    background: var(--color-void);
+    padding-block: clamp(1.6rem, 4.2vh, 3rem);
+  }
+
+  /* --- briefing ----------------------------------------------------- */
+
+  .briefing {
+    position: relative;
+    z-index: 5;
+    background: var(--color-void);
+    padding-block: clamp(6rem, 17vh, 13rem);
+  }
+
+  .briefing-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2.2rem, 6vh, 4rem);
+  }
+
+  @media (min-width: 900px) {
+    .briefing-grid {
+      grid-template-columns: 15rem 1fr;
+      gap: clamp(2rem, 5vw, 5rem);
+    }
+  }
+
+  /* Sized so the whole paragraph fits one screen: the word scrub is only
+     legible if the top lines have not already scrolled off during it. */
+  .briefing-body {
+    font-size: clamp(1.24rem, 2.5vw, 2.05rem);
+    line-height: 1.3;
+    letter-spacing: -0.016em;
+    font-weight: 400;
+    max-width: 21em;
+    text-wrap: pretty;
+  }
+
+  .briefing-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  /* --- section chrome ----------------------------------------------- */
+
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.4rem;
+    padding-block: clamp(1.4rem, 3vh, 2.2rem);
+  }
+
+  /* --- range (pinned horizontal) ------------------------------------ */
+
+  .range {
+    position: relative;
+    z-index: 5;
+    background: var(--color-void);
+  }
+
+  /* The pinned frame is a composition in its own right: a standing header
+     row, the track, and the progress rule. Centring the track alone left the
+     top third of the viewport empty. */
+  .range-pin {
+    position: relative;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block: clamp(4.6rem, 13vh, 7.5rem) clamp(2.4rem, 7vh, 4.4rem);
+    overflow: hidden;
+  }
+
+  .range-topbar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-inline: var(--gutter);
+  }
+
+  .range-track {
+    display: flex;
+    align-items: stretch;
+    gap: clamp(1rem, 1.8vw, 2rem);
+    padding-inline: var(--gutter);
+  }
+
+  .range-card {
+    position: relative;
+    flex: none;
+    width: clamp(16rem, 25vw, 23rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    /* On the card, not on the track: the track is translated the whole width
+       of the row, and a vanishing point that travels with it would shear the
+       cards at the edges instead of turning them. One perspective per card
+       means every frame turns about its own centre. */
+    perspective: 1100px;
+  }
+
+  /* Sized against the viewport, not a fixed ratio, so the pinned frame fills
+     any window height instead of floating in the middle of a tall one. */
+  .range-card .frame {
+    height: clamp(14rem, 52svh, 30rem);
+  }
+
+  .range-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--color-scree);
+  }
+
+  .range-card-title {
+    color: var(--color-snow);
+  }
+
+  /* Defaults to fully visible. GSAP hides it before first paint only when
+     hover animation is actually going to run, so reduced-motion and no-JS
+     readers still get the caption. */
+  .range-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    padding: 1rem 1.1rem;
+    background: color-mix(in oklab, var(--color-void), transparent 12%);
+    border-top: 1px solid var(--accent);
+    color: var(--color-snow);
+  }
+
+  .range-counter {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    color: var(--color-scree);
+  }
+
+  .range-counter b {
+    color: var(--accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+
+  /* Never pinned on small screens: it becomes an ordinary stack. */
+  @media (max-width: 767px) {
+    .range-pin {
+      height: auto;
+      padding-block: clamp(2rem, 6vh, 4rem);
+    }
+
+    .range-track {
+      flex-direction: column;
+      gap: clamp(2.4rem, 7vh, 4rem);
+    }
+
+    .range-card {
+      width: 100%;
+    }
+
+    .range-counter {
+      display: none;
+    }
+
+    .range-caption {
+      clip-path: none;
+      position: static;
+      background: none;
+      padding: 0.9rem 0 0;
+    }
+  }
+
+  /* --- ascent (sticky stack) ---------------------------------------- */
+
+  .ascent {
+    position: relative;
+    z-index: 5;
+    background: var(--color-void);
+    padding-bottom: clamp(4rem, 10vh, 8rem);
+  }
+
+  .ascent-stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3rem, 9vh, 7rem);
+  }
+
+  .ascent-card {
+    position: sticky;
+    top: 12vh;
+    /* Scaling from the top edge is what makes them read as stacked plates
+       rather than as things shrinking away from the middle. */
+    transform-origin: 50% 0%;
+    background: var(--color-slate);
+    border: var(--seam-line);
+    display: grid;
+    grid-template-columns: 1fr;
+    overflow: hidden;
+  }
+
+  @media (min-width: 860px) {
+    .ascent-card {
+      grid-template-columns: 1.05fr 1fr;
+    }
+  }
+
+  .ascent-card .frame {
+    aspect-ratio: 16 / 10;
+  }
+
+  @media (min-width: 860px) {
+    .ascent-card .frame {
+      aspect-ratio: auto;
+      min-height: 24rem;
+    }
+  }
+
+  .ascent-body {
+    padding: clamp(1.6rem, 3.4vw, 3.2rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(1.4rem, 3vh, 2.4rem);
+  }
+
+  .ascent-body p {
+    color: var(--color-scree);
+    max-width: 40ch;
+  }
+
+  .ascent-meta {
+    display: flex;
+    gap: 1.6rem;
+    flex-wrap: wrap;
+    color: var(--color-scree);
+  }
+
+  /* --- ridge (layered parallax) ------------------------------------- */
+
+  .ridge {
+    position: relative;
+    z-index: 5;
+    height: 168svh;
+    background: var(--color-void);
+  }
+
+  .ridge-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  /* Every layer overhangs its slot on both sides. The pointer lean translates
+     the layer itself rather than the photograph inside it, and without this
+     overhang a lean of thirty pixels would pull a frame edge into the stage. */
+  .ridge-layer {
+    position: absolute;
+    left: -4%;
+    right: -4%;
+  }
+
+  .ridge-sky {
+    top: -4%;
+    bottom: -4%;
+    z-index: 1;
+  }
+
+  .ridge-mid {
+    top: 14%;
+    bottom: -6%;
+    z-index: 2;
+    /* Its top is a photo edge, not a horizon. Without this it draws a hard
+       rule straight across the sky. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 20%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 20%);
+  }
+
+  .ridge-fore {
+    top: 63%;
+    bottom: -12%;
+    z-index: 4;
+    /* The top edge dissolves instead of ending on a hard rectangle, so the
+       foreground reads as rock swallowing the headline rather than a panel
+       sitting on top of it. */
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 13%,
+      #000 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 13%,
+      #000 100%
+    );
+  }
+
+  .ridge-sky::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklab, transparent, var(--color-void) 52%) 0%,
+      transparent 54%
+    );
+  }
+
+  /* Sits between the ridgeline and the foreground rock in z-order, and high
+     enough that the rock takes its lower edge rather than the whole word. */
+  /* Anchored by its bottom edge, not its top: the rock line is a fixed
+     percentage of the stage, so pinning the last baseline to it keeps the
+     occlusion identical whatever the viewport does to the line count. */
+  .ridge-title {
+    position: absolute;
+    z-index: 3;
+    left: 0;
+    right: 0;
+    bottom: 30%;
+    text-align: center;
+    padding-inline: var(--gutter);
+    /* Tied to height as well as width, so a short landscape window cannot
+       push three lines of display type off the top of the stage. */
+    font-size: clamp(2.6rem, min(11.4vw, 16vh), 9.6rem);
+    color: var(--color-snow);
+    text-shadow: 0 6px 46px color-mix(in oklab, transparent, var(--color-void) 62%);
+  }
+
+  .ridge-foot {
+    position: absolute;
+    z-index: 5;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: clamp(3.4rem, 9vh, 5.5rem);
+    display: flex;
+    justify-content: space-between;
+    gap: 1.4rem;
+    color: var(--color-scree);
+  }
+
+  /* --- log (draggable) ---------------------------------------------- */
+
+  .log {
+    position: relative;
+    z-index: 5;
+    background: var(--color-void);
+    padding-block: clamp(4rem, 12vh, 9rem);
+  }
+
+  .log-viewport {
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .log-viewport:active {
+    cursor: grabbing;
+  }
+
+  .log-track {
+    display: flex;
+    width: max-content;
+    gap: clamp(0.75rem, 1.4vw, 1.4rem);
+    padding-inline: var(--gutter);
+  }
+
+  .log-card {
+    flex: none;
+    width: clamp(15rem, 27vw, 24rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .log-card .frame {
+    height: clamp(12rem, 42svh, 24rem);
+  }
+
+  .log-card figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--color-scree);
+  }
+
+  .log-rail {
+    margin-top: clamp(1.4rem, 3.4vh, 2.4rem);
+    margin-inline: var(--gutter);
+    height: 1px;
+    background: var(--color-seam);
+  }
+
+  .log-rail span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    transform: scaleX(0.2);
+  }
+
+  /* --- numbers ------------------------------------------------------ */
+
+  .numbers {
+    position: relative;
+    z-index: 5;
+    background: var(--color-void);
+    padding-block: clamp(3.4rem, 10vh, 7rem);
+  }
+
+  .ledger-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 1.1rem;
+    color: var(--color-scree);
+  }
+
+  .ledger-head h2 {
+    color: var(--color-snow);
+    margin: 0;
+  }
+
+  .ledger {
+    margin: 0;
+  }
+
+  .ledger-row {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: clamp(1rem, 4vw, 4rem);
+    padding-block: clamp(0.85rem, 2.2vh, 1.5rem);
+    border-bottom: var(--seam-line);
+  }
+
+  /* Drawn over the seam, not instead of it, so the row still has its rule with
+     motion reduced and this is only the part that lights up. */
+  .ledger-rule {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.6;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  .ledger-label {
+    color: var(--color-scree);
+    max-width: 34ch;
+  }
+
+  .ledger-figure {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 82%;
+    font-size: clamp(1.9rem, 4.4vw, 3.6rem);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    color: var(--color-snow);
+    /* Tabular figures keep the right edge of the column dead straight while
+       the numbers are still counting. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ledger-unit {
+    font-family: var(--font-mono);
+    font-size: 0.26em;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  /* --- outro -------------------------------------------------------- */
+
+  .outro {
+    position: relative;
+    z-index: 5;
+    background: var(--color-void);
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: clamp(3rem, 9vh, 6rem);
+    padding-top: clamp(4rem, 13vh, 9rem);
+  }
+
+  .outro-title {
+    max-width: 12ch;
+  }
+
+  .outro-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: clamp(1.4rem, 4vw, 3rem);
+    margin-top: clamp(2rem, 6vh, 3.6rem);
+  }
+
+  /* The button moves, so the hit area has to move with it: the wrapper
+     stays put and only the inner button is translated. */
+  .magnet {
+    display: inline-block;
+    position: relative;
+  }
+
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.6rem;
+    padding-block: clamp(1.6rem, 4vh, 2.6rem);
+    border-top: var(--seam-line);
+    color: var(--color-scree);
+  }
+
+  .footer-clock {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  .footer-clock b {
+    color: var(--color-snow);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Keep the fixed readout clear of the footer at the very bottom. */
+  .footer-spacer {
+    height: clamp(3rem, 8vh, 5rem);
+  }
+
+  /* --- summit day (drawn route profile) ----------------------------- */
+
+  .summit {
+    position: relative;
+    z-index: 5;
+    background: var(--color-void);
+  }
+
+  .summit-pin {
+    position: relative;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1rem, 3vh, 2rem);
+    padding-block: clamp(3rem, 8vh, 5rem) clamp(2rem, 6vh, 3.4rem);
+    overflow: hidden;
+  }
+
+  .summit-readout {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.1rem, 3vw, 2.6rem);
+    padding-inline: var(--gutter);
+    color: var(--color-scree);
+  }
+
+  .summit-gauge {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    flex: none;
+  }
+
+  .summit-gauge b {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.07em;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 20px var(--glow);
+  }
+
+  .summit-progress {
+    flex: 1;
+    min-width: 3rem;
+    height: 1px;
+    background: var(--color-seam);
+  }
+
+  .summit-progress > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--glow);
+    transform: scaleX(1);
+    transform-origin: 0 50%;
+  }
+
+  .summit-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin-inline: var(--gutter);
+  }
+
+  /* Pinned to the stage rather than sized by it: the node markers are HTML
+     siblings positioned off the path, and they can only be right if the frame
+     they are measured against never moves relative to the drawing. */
+  .summit-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .summit-zone {
+    fill: var(--accent);
+    opacity: 0.05;
+  }
+
+  .summit-zone-rule {
+    stroke: var(--accent);
+    stroke-width: 1;
+    stroke-dasharray: 3 8;
+    opacity: 0.45;
+  }
+
+  .summit-zone-label {
+    fill: var(--color-scree);
+    font-family: var(--font-mono);
+    font-size: 15px;
+    letter-spacing: 1.7px;
+    text-transform: uppercase;
+  }
+
+  .summit-rule {
+    stroke: var(--color-seam);
+    stroke-width: 1;
+  }
+
+  .summit-rule-label {
+    fill: var(--color-scree);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    opacity: 0.68;
+  }
+
+  .summit-track {
+    fill: none;
+    stroke: var(--color-seam);
+    stroke-width: 2;
+  }
+
+  /* No drop-shadow on this one. DrawSVG rewrites the dash offset every frame
+     of the scrub, and a filter would re-rasterise the whole path with it. */
+  .summit-line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  .summit-climber {
+    opacity: 0;
+  }
+
+  .summit-climber-core {
+    fill: var(--accent);
+  }
+
+  .summit-climber-ring {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    animation: summit-ping 2.4s ease-out infinite;
+  }
+
+  /* r is a geometry property, so it animates from CSS without a plugin and
+     without GSAP having to touch a marker it is already moving along a path. */
+  @keyframes summit-ping {
+    0% {
+      r: 7;
+      opacity: 0.85;
+    }
+    100% {
+      r: 26;
+      opacity: 0;
+    }
+  }
+
+  /* Zero-sized, so the transform GSAP writes on it puts its origin exactly on
+     the point of the path and every child is offset from there. */
+  .summit-node {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .summit-dot {
+    position: absolute;
+    left: -5px;
+    top: -5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-void);
+    border: 1px solid var(--accent);
+    box-shadow: 0 0 14px var(--glow);
+  }
+
+  .summit-tick {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 30px;
+  }
+
+  .summit-node[data-side="above"] .summit-tick {
+    bottom: 7px;
+    transform-origin: 50% 100%;
+    background: linear-gradient(to top, var(--accent), transparent);
+  }
+
+  .summit-node[data-side="below"] .summit-tick {
+    top: 7px;
+    transform-origin: 50% 0;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+  }
+
+  /* Centred with a negative margin rather than a translate. GSAP owns the
+     transform on this element for the reveal, and a CSS translateX here would
+     be wiped the first time it wrote one. */
+  .summit-label {
+    position: absolute;
+    left: 0;
+    width: 11rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    font-size: 10px;
+    color: var(--color-scree);
+    /* Where a label lands is decided by the path, so it will sooner or later
+       land on a grid rule. Doubled up because one pass of a shadow this soft
+       is not enough to lift 10px type off a line it is sitting on. */
+    text-shadow:
+      0 0 6px var(--color-void),
+      0 0 6px var(--color-void);
+  }
+
+  .summit-node[data-side="above"] .summit-label {
+    bottom: 44px;
+  }
+
+  .summit-node[data-side="below"] .summit-label {
+    top: 44px;
+  }
+
+  .summit-node[data-align="center"] .summit-label {
+    margin-left: -5.5rem;
+    align-items: center;
+    text-align: center;
+  }
+
+  .summit-node[data-align="start"] .summit-label {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .summit-node[data-align="end"] .summit-label {
+    margin-left: -11rem;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .summit-label b {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+
+  .summit-label span {
+    color: var(--color-snow);
+    font-weight: 500;
+  }
+
+  .summit-label em {
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The readable default: six notes as a list. The overlay stack is switched
+     on from SummitDay.jsx, and only where the swap is actually going to run. */
+  .summit-notes {
+    position: relative;
+    display: grid;
+    gap: clamp(1.1rem, 3vh, 1.8rem);
+  }
+
+  .summit-notes[data-mode="swap"] {
+    display: block;
+    min-height: 7.5rem;
+  }
+
+  .summit-notes[data-mode="swap"] .summit-note {
+    position: absolute;
+    top: 0;
+    left: var(--gutter);
+    right: var(--gutter);
+  }
+
+  .summit-note {
+    display: grid;
+    gap: 0.55rem;
+    max-width: 66ch;
+  }
+
+  .summit-note-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.9rem;
+    color: var(--color-scree);
+  }
+
+  .summit-note-head b {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .summit-note-head span {
+    color: var(--color-snow);
+  }
+
+  .summit-note-head em {
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .summit-note p {
+    margin: 0;
+    color: var(--color-scree);
+    max-width: 58ch;
+  }
+
+  /* Never pinned on small screens, and the labels come off the diagram: eleven
+     rems of type hung off a point on a 380px drawing is six overlapping
+     captions, not a chart. The list below carries the same information. */
+  @media (max-width: 767px) {
+    .summit-pin {
+      height: auto;
+      gap: clamp(1.6rem, 5vh, 2.6rem);
+      padding-block: clamp(1.8rem, 5vh, 3rem);
+    }
+
+    .summit-stage {
+      flex: none;
+      aspect-ratio: 1200 / 620;
+    }
+
+    /* The bar gets its own line rather than the forty pixels left over beside
+       two gauges, where it could not read as a measure of anything. */
+    .summit-readout {
+      flex-wrap: wrap;
+      row-gap: 0.9rem;
+    }
+
+    .summit-progress {
+      flex: 1 0 100%;
+    }
+
+    /* Scaled to the diagram it is standing on. */
+    .summit-tick {
+      height: 15px;
+    }
+
+    .summit-label,
+    .summit-rule-label,
+    .summit-zone-label {
+      display: none;
+    }
+  }
+
+  /* --- odometer (ledger figures) ------------------------------------ */
+
+  /* The strut and every reel cell share a line-height of exactly 1, and the
+     slots are bottom-aligned, so the digits sit on the same baseline as the
+     unit beside them without a single magic number. */
+  .ledger-number {
+    line-height: 1;
+  }
+
+  .odo {
+    display: inline-block;
+    height: 1em;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+
+  .odo-reel {
+    display: block;
+  }
+
+  .odo-reel > span {
+    display: block;
+    height: 1em;
+    line-height: 1;
+  }
+
+  .odo-gap {
+    display: inline-block;
+    width: 0.22em;
+  }
+
+  /* --- ascent haze --------------------------------------------------- */
+
+  /* What a receding card sinks into. A scrim rather than a blur filter: four
+     permanently filtered sticky cards keep their own composited layer and
+     resample their type at rest. */
+  .ascent-haze {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklab, transparent, var(--color-void) 42%),
+      color-mix(in oklab, transparent, var(--color-void) 84%)
+    );
+  }
+
+  /* --- button label roll --------------------------------------------- */
+
+  /* Two identical lines in a one-line window. Hovering rolls the pair up by
+     exactly one line, so the word leaves and the same word arrives. */
+  .btn-label {
+    display: block;
+    height: 1.15em;
+    overflow: hidden;
+  }
+
+  .btn-roll {
+    display: block;
+  }
+
+  .btn-roll > span {
+    display: block;
+    height: 1.15em;
+    line-height: 1.15em;
+  }
+
+  /* --- briefing gauge ------------------------------------------------ */
+
+  .briefing-gauge {
+    display: block;
+    width: 1px;
+    height: clamp(3rem, 9vh, 6.5rem);
+    margin-top: 0.4rem;
+    background: var(--color-seam);
+  }
+
+  .briefing-gauge > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--glow);
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+  }
+
+  /* The three words that carry the argument flare as they resolve. */
+  .briefing-word.hot {
+    text-shadow: 0 0 26px var(--glow);
+  }
+}
+
+/* ------------------------------------------------------------------
+   REDUCED MOTION
+   Everything renders in its final state; matchMedia handles the rest.
+   ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-zone="death"] .readout-value {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
